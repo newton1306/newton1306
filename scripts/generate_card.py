@@ -65,49 +65,137 @@ MONTH_NAMES = [
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
 
-# Crisp 16x16 vector logos (viewBox="0 0 24 24") for languages & core tech stack
-STACK_ITEMS = [
+# Separated rows for Languages, Tech Stack, Hardware, and Contact (clickable <a href>)
+CHIP_ROWS = [
     {
-        "name": "Verilog",
-        "bg": "#1e293b",
-        "fg": "#f8fafc",
-        "icon": '<path fill="#93c5fd" d="M7 2v2H5v2H3v2h2v2H3v2h2v2H3v2h2v2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h-2v-2h2v-2h-2V8h2V6h-2V4h-2V2h-2v2h-2V2h-2v2H9V2H7zm2 6h6v8H9V8z"/>',
+        "title": "LANGUAGES",
+        "y": 552,
+        "items": [
+            {
+                "name": "C",
+                "bg": "#1e3a8a",
+                "fg": "#f8fafc",
+                "icon": '<path fill="#93c5fd" d="M12 2L3.34 7v10L12 22l8.66-5V7L12 2zm0 4.2a5.8 5.8 0 0 1 4.95 2.78l-2.48 1.43a2.95 2.95 0 1 0 0 3.18l2.48 1.43A5.8 5.8 0 1 1 12 6.2z"/>',
+            },
+            {
+                "name": "Python",
+                "bg": "#1e40af",
+                "fg": "#f8fafc",
+                "icon": '<path fill="#fde047" d="M11.9 2c-3.1 0-2.9 1.35-2.9 1.35V5.8h3v.7H7.8S5 6.2 5 9.8s2.45 3.45 2.45 3.45h1.45v-1.7s-.08-2.45 2.4-2.45h3.9s2.2.04 2.2-2.12V4.35S17.75 2 11.9 2zm-1.65 1.35a.65.65 0 1 1 0 1.3.65.65 0 0 1 0-1.3z"/><path fill="#93c5fd" d="M12.1 22c3.1 0 2.9-1.35 2.9-1.35V18.2h-3v-.7h4.2S19 17.8 19 14.2s-2.45-3.45-2.45-3.45H15.1v1.7s.08 2.45-2.4 2.45H8.8s-2.2-.04-2.2 2.12v2.63S6.25 22 12.1 22zm1.65-1.35a.65.65 0 1 1 0-1.3.65.65 0 0 1 0 1.3z"/>',
+            },
+            {
+                "name": "TypeScript",
+                "bg": "#1d4ed8",
+                "fg": "#f8fafc",
+                "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#3b82f6"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">TS</text>',
+            },
+            {
+                "name": "JavaScript",
+                "bg": "#854d0e",
+                "fg": "#fef9c3",
+                "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#facc15"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">JS</text>',
+            },
+            {
+                "name": "Verilog",
+                "bg": "#1e293b",
+                "fg": "#f8fafc",
+                "icon": '<path fill="#93c5fd" d="M4 5h4.5L12 15.5 15.5 5H20l-6 14h-4L4 5z"/>',
+            },
+        ],
     },
     {
-        "name": "C",
-        "bg": "#1e3a8a",
-        "fg": "#f8fafc",
-        "icon": '<path fill="#93c5fd" d="M12 2L3.34 7v10L12 22l8.66-5V7L12 2zm0 4.2a5.8 5.8 0 0 1 4.95 2.78l-2.48 1.43a2.95 2.95 0 1 0 0 3.18l2.48 1.43A5.8 5.8 0 1 1 12 6.2z"/>',
+        "title": "TECH STACK",
+        "y": 604,
+        "items": [
+            {
+                "name": "OpenCV",
+                "bg": "#0f172a",
+                "fg": "#f8fafc",
+                "icon": '<circle cx="12" cy="6.5" r="3.6" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="7.2" cy="15.5" r="3.6" fill="none" stroke="#22c55e" stroke-width="2.4"/><circle cx="16.8" cy="15.5" r="3.6" fill="none" stroke="#3b82f6" stroke-width="2.4"/>',
+            },
+            {
+                "name": "Vivado",
+                "bg": "#312e81",
+                "fg": "#eef2ff",
+                "icon": '<path fill="#a5b4fc" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 3.5L16.5 13 20 16.5 16.5 20 13 16.5z"/>',
+            },
+            {
+                "name": "PWA",
+                "bg": "#4c1d95",
+                "fg": "#f5f3ff",
+                "icon": '<path fill="#c4b5fd" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+            },
+            {
+                "name": "OpenStreetMap",
+                "bg": "#064e3b",
+                "fg": "#ecfdf5",
+                "icon": '<path fill="#6ee7b7" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
+            },
+        ],
     },
     {
-        "name": "Python",
-        "bg": "#1e40af",
-        "fg": "#f8fafc",
-        "icon": '<path fill="#fde047" d="M11.9 2c-3.1 0-2.9 1.35-2.9 1.35V5.8h3v.7H7.8S5 6.2 5 9.8s2.45 3.45 2.45 3.45h1.45v-1.7s-.08-2.45 2.4-2.45h3.9s2.2.04 2.2-2.12V4.35S17.75 2 11.9 2zm-1.65 1.35a.65.65 0 1 1 0 1.3.65.65 0 0 1 0-1.3z"/><path fill="#93c5fd" d="M12.1 22c3.1 0 2.9-1.35 2.9-1.35V18.2h-3v-.7h4.2S19 17.8 19 14.2s-2.45-3.45-2.45-3.45H15.1v1.7s.08 2.45-2.4 2.45H8.8s-2.2-.04-2.2 2.12v2.63S6.25 22 12.1 22zm1.65-1.35a.65.65 0 1 1 0-1.3.65.65 0 0 1 0 1.3z"/>',
+        "title": "HARDWARE",
+        "y": 656,
+        "items": [
+            {
+                "name": "FPGA (Nexys A7)",
+                "bg": "#334155",
+                "fg": "#f8fafc",
+                "icon": '<path fill="#38bdf8" d="M7 2v2H5v2H3v2h2v2H3v2h2v2H3v2h2v2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h-2v-2h2v-2h-2V8h2V6h-2V4h-2V2h-2v2h-2V2h-2v2H9V2H7zm2 6h6v8H9V8z"/>',
+            },
+            {
+                "name": "ESP32",
+                "bg": "#7f1d1d",
+                "fg": "#fef2f2",
+                "icon": '<path fill="#fca5a5" d="M12 4a9.5 9.5 0 0 0-9.5 9.5h2.2a7.3 7.3 0 0 1 14.6 0h2.2A9.5 9.5 0 0 0 12 4zm0 4.2a5.3 5.3 0 0 0-5.3 5.3h2.2a3.1 3.1 0 0 1 6.2 0h2.2A5.3 5.3 0 0 0 12 8.2zm0 4.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+            },
+            {
+                "name": "LiDAR",
+                "bg": "#134e4a",
+                "fg": "#f0fdfa",
+                "icon": '<circle cx="12" cy="12" r="2.2" fill="#5eead4"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="9" fill="none" stroke="#2dd4bf" stroke-width="1.4" stroke-dasharray="4 3"/>',
+            },
+            {
+                "name": "Dobot MG400",
+                "bg": "#3f3f46",
+                "fg": "#fafafa",
+                "icon": '<path fill="#fbbf24" d="M4 19h16v2H4v-2zm3-2v-3l4-4-2.5-3.5L13 3l3.5 3.5-2.2 2.2 2.2 2.3-1.4 1.4-2.2-2.2-2.9 2.9V17H7z"/>',
+            },
+        ],
     },
     {
-        "name": "TypeScript",
-        "bg": "#1d4ed8",
-        "fg": "#f8fafc",
-        "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#3b82f6"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">TS</text>',
-    },
-    {
-        "name": "JavaScript",
-        "bg": "#854d0e",
-        "fg": "#fef9c3",
-        "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#facc15"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">JS</text>',
-    },
-    {
-        "name": "OpenCV",
-        "bg": "#0f172a",
-        "fg": "#f8fafc",
-        "icon": '<circle cx="12" cy="6.5" r="3.6" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="7.2" cy="15.5" r="3.6" fill="none" stroke="#22c55e" stroke-width="2.4"/><circle cx="16.8" cy="15.5" r="3.6" fill="none" stroke="#3b82f6" stroke-width="2.4"/>',
-    },
-    {
-        "name": "ESP32",
-        "bg": "#7f1d1d",
-        "fg": "#fef2f2",
-        "icon": '<path fill="#fca5a5" d="M12 4a9.5 9.5 0 0 0-9.5 9.5h2.2a7.3 7.3 0 0 1 14.6 0h2.2A9.5 9.5 0 0 0 12 4zm0 4.2a5.3 5.3 0 0 0-5.3 5.3h2.2a3.1 3.1 0 0 1 6.2 0h2.2A5.3 5.3 0 0 0 12 8.2zm0 4.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+        "title": "CONTACT",
+        "y": 708,
+        "items": [
+            {
+                "name": "github.com/newton1306",
+                "href": "https://github.com/newton1306",
+                "bg": "#111827",
+                "fg": "#f9fafb",
+                "icon": '<path fill="#f9fafb" d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.69c-2.67.6-3.22-1.29-3.22-1.29-.44-1.11-1.07-1.4-1.07-1.4-.87-.6.07-.59.07-.59.96.07 1.47 1 1.47 1 .86 1.47 2.26 1.05 2.81.8.09-.62.34-1.05.61-1.29-2.13-.25-4.38-1.08-4.38-4.77 0-1.05.37-1.91 1-2.58-.1-.25-.44-1.24.1-2.58 0 0 .82-.26 2.68.98a9.2 9.2 0 0 1 4.88 0c1.86-1.24 2.68-.98 2.68-.98.54 1.34.2 2.33.1 2.58.63.67 1 1.53 1 2.58 0 3.7-2.25 4.52-4.39 4.76.35.3.66.89.66 1.8v2.67c0 .27.16.58.67.49A10 10 0 0 0 12 2z"/>',
+            },
+            {
+                "name": "LinkedIn (dummy)",
+                "href": "https://linkedin.com/in/your-linkedin-handle",
+                "bg": "#0a66c2",
+                "fg": "#ffffff",
+                "icon": '<path fill="#ffffff" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>',
+            },
+            {
+                "name": "Portfolio (dummy)",
+                "href": "https://your-portfolio.example.com",
+                "bg": "#0f766e",
+                "fg": "#ffffff",
+                "icon": '<path fill="#ffffff" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/>',
+            },
+            {
+                "name": "your.email@example.com",
+                "href": "mailto:your.email@example.com",
+                "bg": "#374151",
+                "fg": "#f9fafb",
+                "icon": '<path fill="#f9fafb" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>',
+            },
+        ],
     },
 ]
 
@@ -183,21 +271,33 @@ def compute_top_languages(repos: list[dict], limit: int = 5) -> list[dict]:
     return ranked
 
 
-def render_stack_chips() -> str:
-    chips = []
-    cur_x = 0
-    for item in STACK_ITEMS:
-        label = item["name"]
-        chip_w = 42 + len(label) * 9
-        chips.append(
-            f'<g transform="translate({cur_x}, 0)">'
-            f'<rect width="{chip_w}" height="34" rx="8" fill="{item["bg"]}" />'
-            f'<g transform="translate(10, 7)"><svg width="20" height="20" viewBox="0 0 24 24">{item["icon"]}</svg></g>'
-            f'<text x="36" y="22.5" font-size="14" font-weight="600" fill="{item["fg"]}">{html.escape(label)}</text>'
+def render_chip_rows() -> str:
+    sections = []
+    for row in CHIP_ROWS:
+        chips = []
+        cur_x = 138
+        for item in row["items"]:
+            label = item["name"]
+            chip_w = 46 + len(label) * 8.2
+            chip_inner = (
+                f'<g transform="translate({cur_x:.1f}, 0)">'
+                f'<rect width="{chip_w:.1f}" height="32" rx="8" fill="{item["bg"]}" />'
+                f'<g transform="translate(10, 6)"><svg width="20" height="20" viewBox="0 0 24 24">{item["icon"]}</svg></g>'
+                f'<text x="36" y="21" font-size="13.5" font-weight="600" fill="{item["fg"]}">{html.escape(label)}</text>'
+                f'</g>'
+            )
+            if "href" in item:
+                chip_inner = f'<a href="{html.escape(item["href"])}" target="_blank">{chip_inner}</a>'
+            chips.append(chip_inner)
+            cur_x += chip_w + 10
+
+        sections.append(
+            f'<g transform="translate(56, {row["y"]})">'
+            f'<text x="0" y="21" font-size="13" font-weight="700" fill="#374151" letter-spacing="0.6">{html.escape(row["title"])}</text>'
+            f'{"".join(chips)}'
             f'</g>'
         )
-        cur_x += chip_w + 12
-    return "".join(chips)
+    return "".join(sections)
 
 
 def render_svg(user: dict, avatar_uri: str) -> str:
@@ -275,12 +375,12 @@ def render_svg(user: dict, avatar_uri: str) -> str:
             f'</g>'
         )
 
-    stack_chips_svg = render_stack_chips()
+    chip_rows_svg = render_chip_rows()
 
-    return f'''<svg width="1200" height="690" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" preserveAspectRatio="xMidYMid meet" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    return f'''<svg width="1200" height="780" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid meet" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
   <defs>
     <clipPath id="artboard-clip">
-      <rect x="0" y="0" width="1200" height="690" rx="12" ry="12" />
+      <rect x="0" y="0" width="1200" height="780" rx="12" ry="12" />
     </clipPath>
     <clipPath id="avatar-clip">
       <circle cx="56" cy="56" r="56" />
@@ -290,7 +390,7 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </clipPath>
   </defs>
   <g clip-path="url(#artboard-clip)">
-    <rect width="1200" height="690" fill="#c8dbe5" />
+    <rect width="1200" height="780" fill="#c8dbe5" />
 
     <!-- Avatar -->
     <g transform="translate(56, 52)">
@@ -327,7 +427,7 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </g>
 
     <!-- Contribution Heatmap -->
-    <g transform="translate(56, 212)">
+    <g transform="translate(56, 206)">
       <text x="0" y="20" font-size="22" font-weight="600" fill="#111827">{total_contributions} contributions in the last year</text>
       {"".join(month_labels_svg)}
       <g transform="translate(0, 57)">
@@ -345,7 +445,7 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </g>
 
     <!-- Language Bar -->
-    <g transform="translate(56, 488)">
+    <g transform="translate(56, 472)">
       <g clip-path="url(#lang-bar-clip)">
         <rect width="1088" height="12" fill="#e1e4e8" />
         {"".join(lang_segments_svg)}
@@ -355,13 +455,10 @@ def render_svg(user: dict, avatar_uri: str) -> str:
       </g>
     </g>
 
-    <!-- Languages & Tech Stack with Logos -->
-    <g transform="translate(56, 560)">
-      <text x="0" y="16" font-size="14" font-weight="600" fill="#374151">LANGUAGES &amp; TECH STACK</text>
-      <g transform="translate(0, 30)">
-        {stack_chips_svg}
-      </g>
-    </g>
+    <line x1="56" y1="534" x2="1144" y2="534" stroke="#374151" stroke-opacity="0.18" stroke-width="1" />
+
+    <!-- Languages, Tech Stack, Hardware, and Contact -->
+    {chip_rows_svg}
   </g>
 </svg>
 '''
