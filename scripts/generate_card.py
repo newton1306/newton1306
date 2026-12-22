@@ -53,16 +53,62 @@ query($login: String!) {
 """
 
 LEVEL_COLORS = {
-    "NONE": ('#111827', '0.08'),
-    "FIRST_QUARTILE": ('#6098f7', '1'),
-    "SECOND_QUARTILE": ('#387bef', '1'),
-    "THIRD_QUARTILE": ('#2e63d5', '1'),
-    "FOURTH_QUARTILE": ('#1e40af', '1'),
+    "NONE": ("#111827", "0.08"),
+    "FIRST_QUARTILE": ("#6098f7", "1"),
+    "SECOND_QUARTILE": ("#387bef", "1"),
+    "THIRD_QUARTILE": ("#2e63d5", "1"),
+    "FOURTH_QUARTILE": ("#1e40af", "1"),
 }
 
 MONTH_NAMES = [
     "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+# Crisp 16x16 vector logos (viewBox="0 0 24 24") for languages & core tech stack
+STACK_ITEMS = [
+    {
+        "name": "Verilog",
+        "bg": "#1e293b",
+        "fg": "#f8fafc",
+        "icon": '<path fill="#93c5fd" d="M7 2v2H5v2H3v2h2v2H3v2h2v2H3v2h2v2h2v2h2v-2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h-2v-2h2v-2h-2V8h2V6h-2V4h-2V2h-2v2h-2V2h-2v2H9V2H7zm2 6h6v8H9V8z"/>',
+    },
+    {
+        "name": "C",
+        "bg": "#1e3a8a",
+        "fg": "#f8fafc",
+        "icon": '<path fill="#93c5fd" d="M12 2L3.34 7v10L12 22l8.66-5V7L12 2zm0 4.2a5.8 5.8 0 0 1 4.95 2.78l-2.48 1.43a2.95 2.95 0 1 0 0 3.18l2.48 1.43A5.8 5.8 0 1 1 12 6.2z"/>',
+    },
+    {
+        "name": "Python",
+        "bg": "#1e40af",
+        "fg": "#f8fafc",
+        "icon": '<path fill="#fde047" d="M11.9 2c-3.1 0-2.9 1.35-2.9 1.35V5.8h3v.7H7.8S5 6.2 5 9.8s2.45 3.45 2.45 3.45h1.45v-1.7s-.08-2.45 2.4-2.45h3.9s2.2.04 2.2-2.12V4.35S17.75 2 11.9 2zm-1.65 1.35a.65.65 0 1 1 0 1.3.65.65 0 0 1 0-1.3z"/><path fill="#93c5fd" d="M12.1 22c3.1 0 2.9-1.35 2.9-1.35V18.2h-3v-.7h4.2S19 17.8 19 14.2s-2.45-3.45-2.45-3.45H15.1v1.7s.08 2.45-2.4 2.45H8.8s-2.2-.04-2.2 2.12v2.63S6.25 22 12.1 22zm1.65-1.35a.65.65 0 1 1 0-1.3.65.65 0 0 1 0 1.3z"/>',
+    },
+    {
+        "name": "TypeScript",
+        "bg": "#1d4ed8",
+        "fg": "#f8fafc",
+        "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#3b82f6"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">TS</text>',
+    },
+    {
+        "name": "JavaScript",
+        "bg": "#854d0e",
+        "fg": "#fef9c3",
+        "icon": '<rect x="2" y="2" width="20" height="20" rx="3" fill="#facc15"/><text x="12" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">JS</text>',
+    },
+    {
+        "name": "OpenCV",
+        "bg": "#0f172a",
+        "fg": "#f8fafc",
+        "icon": '<circle cx="12" cy="6.5" r="3.6" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="7.2" cy="15.5" r="3.6" fill="none" stroke="#22c55e" stroke-width="2.4"/><circle cx="16.8" cy="15.5" r="3.6" fill="none" stroke="#3b82f6" stroke-width="2.4"/>',
+    },
+    {
+        "name": "ESP32",
+        "bg": "#7f1d1d",
+        "fg": "#fef2f2",
+        "icon": '<path fill="#fca5a5" d="M12 4a9.5 9.5 0 0 0-9.5 9.5h2.2a7.3 7.3 0 0 1 14.6 0h2.2A9.5 9.5 0 0 0 12 4zm0 4.2a5.3 5.3 0 0 0-5.3 5.3h2.2a3.1 3.1 0 0 1 6.2 0h2.2A5.3 5.3 0 0 0 12 8.2zm0 4.1a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+    },
 ]
 
 
@@ -108,7 +154,6 @@ def compute_streaks(days: list[dict]) -> tuple[int, int]:
 
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     current = 0
-    # Start from the latest day; if today has 0 contributions, allow yesterday to keep streak alive.
     idx = len(days) - 1
     if idx >= 0 and days[idx]["date"] == today_str and days[idx]["contributionCount"] == 0:
         idx -= 1
@@ -138,6 +183,23 @@ def compute_top_languages(repos: list[dict], limit: int = 5) -> list[dict]:
     return ranked
 
 
+def render_stack_chips() -> str:
+    chips = []
+    cur_x = 0
+    for item in STACK_ITEMS:
+        label = item["name"]
+        chip_w = 42 + len(label) * 9
+        chips.append(
+            f'<g transform="translate({cur_x}, 0)">'
+            f'<rect width="{chip_w}" height="34" rx="8" fill="{item["bg"]}" />'
+            f'<g transform="translate(10, 7)"><svg width="20" height="20" viewBox="0 0 24 24">{item["icon"]}</svg></g>'
+            f'<text x="36" y="22.5" font-size="14" font-weight="600" fill="{item["fg"]}">{html.escape(label)}</text>'
+            f'</g>'
+        )
+        cur_x += chip_w + 12
+    return "".join(chips)
+
+
 def render_svg(user: dict, avatar_uri: str) -> str:
     name = html.escape(user.get("name") or user["login"])
     login = html.escape(user["login"])
@@ -150,7 +212,6 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     current_streak, longest_streak = compute_streaks(all_days)
     top_langs = compute_top_languages(user["repositories"]["nodes"], limit=5)
 
-    # Bio lines (wrap cleanly inside 540px width)
     bio_lines = textwrap.wrap(raw_bio, width=48)[:2] if raw_bio else []
     bio_svg = ""
     for i, line in enumerate(bio_lines):
@@ -160,7 +221,6 @@ def render_svg(user: dict, avatar_uri: str) -> str:
             f'opacity="0.85">{html.escape(line)}</text>'
         )
 
-    # Month labels & heatmap cells
     month_labels_svg = []
     last_month = None
     cells_svg = []
@@ -172,18 +232,20 @@ def render_svg(user: dict, avatar_uri: str) -> str:
         first_date = days[0]["date"]
         month_num = int(first_date.split("-")[1])
         if month_num != last_month:
-            # Avoid crowding if the very first column is a partial week right before a new month
-            if not (col_idx == 0 and len(weeks) > 52 and int(weeks[1]["contributionDays"][0]["date"].split("-")[1]) != month_num):
+            if not (
+                col_idx == 0
+                and len(weeks) > 52
+                and int(weeks[1]["contributionDays"][0]["date"].split("-")[1]) != month_num
+            ):
                 month_labels_svg.append(
                     f'<text x="{col_idx * 21}" y="52" font-size="14" fill="#374151">{MONTH_NAMES[month_num]}</text>'
                 )
             last_month = month_num
 
         for day in days:
-            # GitHub weeks start on Sunday (row 0..6); compute weekday from date
             dt = datetime.strptime(day["date"], "%Y-%m-%d")
             row_idx = (dt.weekday() + 1) % 7
-            fill, opacity = LEVEL_COLORS.get(day["contributionLevel"], ('#111827', '0.08'))
+            fill, opacity = LEVEL_COLORS.get(day["contributionLevel"], ("#111827", "0.08"))
             count = day["contributionCount"]
             label = f"{day['date']}: {count} contribution{'s' if count != 1 else ''}"
             cells_svg.append(
@@ -192,7 +254,6 @@ def render_svg(user: dict, avatar_uri: str) -> str:
                 f'<title>{html.escape(label)}</title></rect>'
             )
 
-    # Language bar segments & legend
     bar_width = 1088.0
     lang_segments_svg = []
     lang_legend_svg = []
@@ -204,20 +265,22 @@ def render_svg(user: dict, avatar_uri: str) -> str:
         )
         cur_x += seg_w
 
-        legend_x = idx * 200
+        legend_x = idx * 210
         pct_str = f"{lang['pct'] * 100:.1f}%"
         lang_legend_svg.append(
             f'<g transform="translate({legend_x}, 0)">'
             f'<circle cx="5" cy="-4" r="5" fill="{lang["color"]}" />'
-            f'<text x="16" y="1" font-size="16" fill="#111827">{html.escape(lang["name"])} '
-            f'<tspan fill="#374151" font-size="14">{pct_str}</tspan></text>'
+            f'<text x="16" y="1" font-size="15" fill="#111827">{html.escape(lang["name"])} '
+            f'<tspan fill="#374151" font-size="13">{pct_str}</tspan></text>'
             f'</g>'
         )
 
-    return f'''<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid meet" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    stack_chips_svg = render_stack_chips()
+
+    return f'''<svg width="1200" height="690" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" preserveAspectRatio="xMidYMid meet" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
   <defs>
     <clipPath id="artboard-clip">
-      <rect x="0" y="0" width="1200" height="630" rx="12" ry="12" />
+      <rect x="0" y="0" width="1200" height="690" rx="12" ry="12" />
     </clipPath>
     <clipPath id="avatar-clip">
       <circle cx="56" cy="56" r="56" />
@@ -227,23 +290,23 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </clipPath>
   </defs>
   <g clip-path="url(#artboard-clip)">
-    <rect width="1200" height="630" fill="#c8dbe5" />
+    <rect width="1200" height="690" fill="#c8dbe5" />
 
     <!-- Avatar -->
-    <g transform="translate(56, 56)">
+    <g transform="translate(56, 52)">
       <circle cx="56" cy="56" r="56" fill="#e5e7eb" stroke="#d1d5db" stroke-width="2" />
       <image href="{avatar_uri}" x="0" y="0" width="112" height="112" clip-path="url(#avatar-clip)" preserveAspectRatio="xMidYMid slice" />
     </g>
 
     <!-- Bio -->
-    <g transform="translate(192, 54)">
+    <g transform="translate(192, 50)">
       <text x="16" y="38" font-size="26" font-weight="600" fill="#111827">{name}</text>
       <text x="16" y="64" font-size="20" fill="#111827" opacity="0.75">@{login}</text>
       {bio_svg}
     </g>
 
     <!-- Streak stats -->
-    <g transform="translate(776, 56)">
+    <g transform="translate(776, 52)">
       <line x1="122.67" y1="24" x2="122.67" y2="96" stroke="#374151" stroke-opacity="0.25" stroke-width="1" />
       <line x1="245.33" y1="24" x2="245.33" y2="96" stroke="#374151" stroke-opacity="0.25" stroke-width="1" />
 
@@ -264,7 +327,7 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </g>
 
     <!-- Contribution Heatmap -->
-    <g transform="translate(56, 222)">
+    <g transform="translate(56, 212)">
       <text x="0" y="20" font-size="22" font-weight="600" fill="#111827">{total_contributions} contributions in the last year</text>
       {"".join(month_labels_svg)}
       <g transform="translate(0, 57)">
@@ -282,13 +345,21 @@ def render_svg(user: dict, avatar_uri: str) -> str:
     </g>
 
     <!-- Language Bar -->
-    <g transform="translate(56, 512)">
+    <g transform="translate(56, 488)">
       <g clip-path="url(#lang-bar-clip)">
         <rect width="1088" height="12" fill="#e1e4e8" />
         {"".join(lang_segments_svg)}
       </g>
-      <g transform="translate(0, 38)">
+      <g transform="translate(0, 34)">
         {"".join(lang_legend_svg)}
+      </g>
+    </g>
+
+    <!-- Languages & Tech Stack with Logos -->
+    <g transform="translate(56, 560)">
+      <text x="0" y="16" font-size="14" font-weight="600" fill="#374151">LANGUAGES &amp; TECH STACK</text>
+      <g transform="translate(0, 30)">
+        {stack_chips_svg}
       </g>
     </g>
   </g>
