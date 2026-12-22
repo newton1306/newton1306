@@ -11,6 +11,10 @@ on:
       - "scripts/generate_card.py"
       - ".github/workflows/update-card.yml"
 
+concurrency:
+  group: update-profile-card
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -28,7 +32,7 @@ jobs:
 
       - name: Generate profile card SVG
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_card.py
 
       - name: Commit and push updated card
