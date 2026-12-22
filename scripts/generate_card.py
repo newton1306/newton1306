@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Generate a self-hosted GitHub profile card SVG using the GitHub GraphQL API."""
+
+import base64
+import html
+import json
+import os
+import textwrap
+import urllib.request
+from datetime import datetime, timezone
+
+GRAPHQL_URL = "https://api.github.com/graphql"
+
+QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    login
+    name
+    bio
+    avatarUrl(size: 256)
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+            contributionLevel
+          }
+        }
+      }
+    }
+    repositories(
+      first: 100
+      ownerAffiliations: OWNER
+      isFork: false
+      orderBy: {field: PUSHED_AT, direction: DESC}
+    ) {
+      nodes {
+        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+          edges {
+            size
+            node {
+              name
+              color
+            }
+          }
+        }
+      }
+    }
+  }
+}
+"""
+
+LEVEL_COLORS = {
+    "NONE": ('#111827', '0.08'),
+    "FIRST_QUARTILE": ('#6098f7', '1'),
+    "SECOND_QUARTILE": ('#387bef', '1'),
+    "THIRD_QUARTILE": ('#2e63d5', '1'),
+    "FOURTH_QUARTILE": ('#1e40af', '1'),
+}
+
+MONTH_NAMES = [
+    "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+
+def fetch_github_data(username: str, token: str) -> dict:
+    payload = json.dumps({"query": QUERY, "variables": {"login": username}}).encode("utf-8")
+    req = urllib.request.Request(
+        GRAPHQL_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "newton1306-profile-card",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if "errors" in data:
+        raise RuntimeError(f"GitHub GraphQL errors: {data['errors']}")
+    return data["data"]["user"]
+
+
+def fetch_avatar_data_uri(avatar_url: str) -> str:
+    req = urllib.request.Request(avatar_url, headers={"User-Agent": "newton1306-profile-card"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        content_type = resp.headers.get("Content-Type", "image/png").split(";")[0].strip()
+        raw = resp.read()
+    encoded = base64.b64encode(raw).decode("ascii")
+    return f"data:{content_type};base64,{encoded}"
+
+
+def compute_streaks(days: list[dict]) -> tuple[int, int]:
+    """Return (current_streak, longest_streak) from chronological contribution days."""
+    longest = 0
+    running = 0
+    for day in days:
+        if day["contributionCount"] > 0:
+            running += 1
+            if running > longest:
+                longest = running
+        else:
+            running = 0
+
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    current = 0
+    # Start from the latest day; if today has 0 contributions, allow yesterday to keep streak alive.
+    idx = len(days) - 1
+    if idx >= 0 and days[idx]["date"] == today_str and days[idx]["contributionCount"] == 0:
+        idx -= 1
+    while idx >= 0 and days[idx]["contributionCount"] > 0:
+        current += 1
+        idx -= 1
+
+    return current, longest
+
+
+def compute_top_languages(repos: list[dict], limit: int = 5) -> list[dict]:
+    totals: dict[str, dict] = {}
+    for repo in repos:
+        langs = (repo.get("languages") or {}).get("edges") or []
+        for edge in langs:
+            name = edge["node"]["name"]
+            color = edge["node"].get("color") or "#858585"
+            size = edge["size"]
+            if name not in totals:
+                totals[name] = {"name": name, "color": color, "size": 0}
+            totals[name]["size"] += size
+
+    ranked = sorted(totals.values(), key=lambda x: x["size"], reverse=True)[:limit]
+    total_size = sum(item["size"] for item in ranked) or 1
+    for item in ranked:
+        item["pct"] = item["size"] / total_size
+    return ranked
+
+
+def render_svg(user: dict, avatar_uri: str) -> str:
+    name = html.escape(user.get("name") or user["login"])
+    login = html.escape(user["login"])
+    raw_bio = (user.get("bio") or "").strip()
+
+    calendar = user["contributionsCollection"]["contributionCalendar"]
+    total_contributions = calendar["totalContributions"]
+    weeks = calendar["weeks"]
+    all_days = [day for week in weeks for day in week["contributionDays"]]
+    current_streak, longest_streak = compute_streaks(all_days)
+    top_langs = compute_top_languages(user["repositories"]["nodes"], limit=5)
+
+    # Bio lines (wrap cleanly inside 540px width)
+    bio_lines = textwrap.wrap(raw_bio, width=48)[:2] if raw_bio else []
+    bio_svg = ""
+    for i, line in enumerate(bio_lines):
+        y = 92 + i * 24
+        bio_svg += (
+            f'<text x="16" y="{y}" font-size="20" fill="#111827" '
+            f'opacity="0.85">{html.escape(line)}</text>'
+        )
+
+    # Month labels & heatmap cells
+    month_labels_svg = []
+    last_month = None
+    cells_svg = []
+
+    for col_idx, week in enumerate(weeks):
+        days = week["contributionDays"]
+        if not days:
+            continue
+        first_date = days[0]["date"]
+        month_num = int(first_date.split("-")[1])
+        if month_num != last_month:
+            # Avoid crowding if the very first column is a partial week right before a new month
+            if not (col_idx == 0 and len(weeks) > 52 and int(weeks[1]["contributionDays"][0]["date"].split("-")[1]) != month_num):
+                month_labels_svg.append(
+                    f'<text x="{col_idx * 21}" y="52" font-size="14" fill="#374151">{MONTH_NAMES[month_num]}</text>'
+                )
+            last_month = month_num
+
+        for day in days:
+            # GitHub weeks start on Sunday (row 0..6); compute weekday from date
+            dt = datetime.strptime(day["date"], "%Y-%m-%d")
+            row_idx = (dt.weekday() + 1) % 7
+            fill, opacity = LEVEL_COLORS.get(day["contributionLevel"], ('#111827', '0.08'))
+            count = day["contributionCount"]
+            label = f"{day['date']}: {count} contribution{'s' if count != 1 else ''}"
+            cells_svg.append(
+                f'<rect x="{col_idx * 21}" y="{row_idx * 21}" width="17" height="17" rx="2" '
+                f'fill="{fill}" opacity="{opacity}">'
+                f'<title>{html.escape(label)}</title></rect>'
+            )
+
+    # Language bar segments & legend
+    bar_width = 1088.0
+    lang_segments_svg = []
+    lang_legend_svg = []
+    cur_x = 0.0
+    for idx, lang in enumerate(top_langs):
+        seg_w = bar_width * lang["pct"] if idx < len(top_langs) - 1 else (bar_width - cur_x)
+        lang_segments_svg.append(
+            f'<rect x="{cur_x:.2f}" y="0" width="{seg_w:.2f}" height="12" fill="{lang["color"]}" />'
+        )
+        cur_x += seg_w
+
+        legend_x = idx * 200
+        pct_str = f"{lang['pct'] * 100:.1f}%"
+        lang_legend_svg.append(
+            f'<g transform="translate({legend_x}, 0)">'
+            f'<circle cx="5" cy="-4" r="5" fill="{lang["color"]}" />'
+            f'<text x="16" y="1" font-size="16" fill="#111827">{html.escape(lang["name"])} '
+            f'<tspan fill="#374151" font-size="14">{pct_str}</tspan></text>'
+            f'</g>'
+        )
+
+    return f'''<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid meet" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif">
+  <defs>
+    <clipPath id="artboard-clip">
+      <rect x="0" y="0" width="1200" height="630" rx="12" ry="12" />
+    </clipPath>
+    <clipPath id="avatar-clip">
+      <circle cx="56" cy="56" r="56" />
+    </clipPath>
+    <clipPath id="lang-bar-clip">
+      <rect x="0" y="0" width="1088" height="12" rx="6" ry="6" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#artboard-clip)">
+    <rect width="1200" height="630" fill="#c8dbe5" />
+
+    <!-- Avatar -->
+    <g transform="translate(56, 56)">
+      <circle cx="56" cy="56" r="56" fill="#e5e7eb" stroke="#d1d5db" stroke-width="2" />
+      <image href="{avatar_uri}" x="0" y="0" width="112" height="112" clip-path="url(#avatar-clip)" preserveAspectRatio="xMidYMid slice" />
+    </g>
+
+    <!-- Bio -->
+    <g transform="translate(192, 54)">
+      <text x="16" y="38" font-size="26" font-weight="600" fill="#111827">{name}</text>
+      <text x="16" y="64" font-size="20" fill="#111827" opacity="0.75">@{login}</text>
+      {bio_svg}
+    </g>
+
+    <!-- Streak stats -->
+    <g transform="translate(776, 56)">
+      <line x1="122.67" y1="24" x2="122.67" y2="96" stroke="#374151" stroke-opacity="0.25" stroke-width="1" />
+      <line x1="245.33" y1="24" x2="245.33" y2="96" stroke="#374151" stroke-opacity="0.25" stroke-width="1" />
+
+      <text x="61.33" y="61" text-anchor="middle" font-size="31" font-weight="600" fill="#111827">{total_contributions}</text>
+      <text x="61.33" y="107" text-anchor="middle" font-size="14" fill="#374151">Total</text>
+
+      <circle cx="184" cy="50.4" r="36" fill="none" stroke="#f59e0b" stroke-width="4.32" stroke-linecap="round" stroke-dasharray="185.48 40.72" stroke-dashoffset="20.36" transform="rotate(-90 184 50.4)" />
+      <text x="184" y="61" text-anchor="middle" font-size="31" font-weight="600" fill="#111827">{current_streak}</text>
+      <g transform="translate(167.44, -6.13)">
+        <svg width="33.12" height="33.12" viewBox="0 0 24 24" fill="#f59e0b">
+          <path d="M17.66,11.2C17.43,10.9 17.15,10.64 16.89,10.38C16.22,9.78 15.46,9.35 14.82,8.72C13.33,7.26 13,4.85 13.95,3C13,3.23 12.17,3.75 11.46,4.32C8.87,6.4 7.85,10.07 9.07,13.22C9.11,13.32 9.15,13.42 9.15,13.55C9.15,13.77 9,13.97 8.8,14.05C8.57,14.15 8.33,14.09 8.14,13.93C8.08,13.88 8.04,13.83 8,13.76C6.87,12.33 6.69,10.28 7.45,8.64C5.78,10 4.87,12.3 5,14.47C5.06,14.97 5.12,15.47 5.29,15.97C5.43,16.57 5.7,17.17 6,17.7C7.08,19.43 8.95,20.67 10.96,20.92C13.1,21.19 15.39,20.8 17.03,19.32C18.86,17.66 19.5,15 18.56,12.72L18.43,12.46C18.22,12 17.66,11.2 17.66,11.2Z" />
+        </svg>
+      </g>
+      <text x="184" y="107" text-anchor="middle" font-size="14" fill="#374151">Current</text>
+
+      <text x="306.67" y="61" text-anchor="middle" font-size="31" font-weight="600" fill="#111827">{longest_streak}</text>
+      <text x="306.67" y="107" text-anchor="middle" font-size="14" fill="#374151">Longest</text>
+    </g>
+
+    <!-- Contribution Heatmap -->
+    <g transform="translate(56, 222)">
+      <text x="0" y="20" font-size="22" font-weight="600" fill="#111827">{total_contributions} contributions in the last year</text>
+      {"".join(month_labels_svg)}
+      <g transform="translate(0, 57)">
+        {"".join(cells_svg)}
+      </g>
+      <g transform="translate(918, 212)">
+        <text x="0" y="12" font-size="12" fill="#374151">Less</text>
+        <rect x="42" y="2" width="12" height="12" rx="2" fill="#111827" opacity="0.08" />
+        <rect x="58" y="2" width="12" height="12" rx="2" fill="#6098f7" />
+        <rect x="74" y="2" width="12" height="12" rx="2" fill="#387bef" />
+        <rect x="90" y="2" width="12" height="12" rx="2" fill="#2e63d5" />
+        <rect x="106" y="2" width="12" height="12" rx="2" fill="#1e40af" />
+        <text x="128" y="12" font-size="12" fill="#374151">More</text>
+      </g>
+    </g>
+
+    <!-- Language Bar -->
+    <g transform="translate(56, 512)">
+      <g clip-path="url(#lang-bar-clip)">
+        <rect width="1088" height="12" fill="#e1e4e8" />
+        {"".join(lang_segments_svg)}
+      </g>
+      <g transform="translate(0, 38)">
+        {"".join(lang_legend_svg)}
+      </g>
+    </g>
+  </g>
+</svg>
+'''
+
+
+def main() -> None:
+    username = os.environ.get("GITHUB_REPOSITORY_OWNER") or os.environ.get("GH_USERNAME") or "newton1306"
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        raise SystemExit("Missing GITHUB_TOKEN environment variable.")
+
+    user = fetch_github_data(username, token)
+    avatar_uri = fetch_avatar_data_uri(user["avatarUrl"])
+    svg = render_svg(user, avatar_uri)
+
+    out_path = os.environ.get("OUTPUT_PATH", "profile-card.svg")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(svg)
+    print(f"Generated {out_path} for @{username}")
+
+
+if __name__ == "__main__":
+    main()
